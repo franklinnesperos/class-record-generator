@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Class Record Generator (Ultra Compact Pro)</title>
+  <title>Class Record Generator (Logo Pro)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
@@ -56,8 +56,8 @@
     .btn-add-f { background-color: #c2185b; color: white; }
     .btn-del { background-color: #dd2c00; color: white; padding: 1px 5px; font-size: 9px; margin-left: 4px; }
     
-    select {
-      padding: 8px;
+    select, input[type="file"] {
+      padding: 6px;
       border-radius: 4px;
       border: 1px solid #ccc;
       font-size: 13px;
@@ -66,7 +66,7 @@
     /* Fixed Paper Canvas Wrapper */
     .paper-container {
       width: var(--paper-width);
-      height: var(--paper-height); /* Puwersado sa loob ng isang page */
+      height: var(--paper-height); 
       background: white;
       box-shadow: 0 4px 10px rgba(0,0,0,0.15);
       padding: 8mm 10mm 6mm 10mm;
@@ -81,12 +81,30 @@
       height: 100%;
       justify-content: space-between;
     }
+    
+    /* Layout ng Header para kasya ang Logo at Text */
     .header-section {
       border-bottom: 2px solid black;
       padding-bottom: 3px;
       margin-bottom: 4px;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 15px;
     }
+    .logo-wrapper {
+      display: none; /* Default na nakatago, magpapakita via checkbox */
+      flex-shrink: 0;
+    }
+    .logo-img {
+      height: 55px;
+      width: 55px;
+      object-fit: contain;
+    }
+    .header-text-block {
+      flex-grow: 1;
+    }
+
     .editable-text {
       border: 1px dashed transparent;
       padding: 1px 3px;
@@ -128,7 +146,6 @@
       text-align: center;
     }
     
-    /* [PROTEKTADO] Nananatiling malaki ang space sa itaas para sa mga salita */
     .tall-header-row th {
       background-color: #f2f2f2;
       height: 48px !important; 
@@ -151,10 +168,9 @@
       justify-content: center;
     }
 
-    /* [PINAKABAWASAN ANG HEIGHT] Mas manipis na rows para sa mga estudyante upang magkasya ang marami */
     .student-row td {
       font-size: 6.8px;
-      height: 8.5px !important; /* Binabaan pa para sa mas malaking allowance */
+      height: 8.5px !important; 
       line-height: 1;
     }
     .size-short .student-row td { font-size: 6.2px; } 
@@ -223,6 +239,14 @@
     </div>
     
     <div class="toolbar-row" style="border-top: 1px solid #eee; padding-top: 10px;">
+      <strong>Logo Options:</strong>
+      <label style="font-size: 13px; font-weight: bold; cursor: pointer;">
+        <input type="checkbox" id="toggleLogoCheck" onchange="toggleLogoVisibility()"> Show Logo
+      </label>
+      <input type="file" id="logoInput" accept="image/*" onchange="loadLogoImage(event)">
+    </div>
+    
+    <div class="toolbar-row" style="border-top: 1px solid #eee; padding-top: 10px;">
       <strong>Manage Names:</strong>
       <button class="btn btn-add-m" onclick="addStudent('male')">+ Add Male Student</button>
       <button class="btn btn-add-f" onclick="addStudent('female')">+ Add Female Student</button>
@@ -233,16 +257,21 @@
     <div class="record-content">
       
       <div class="header-section">
-        <div class="editable-text title-large" contenteditable="true">GRADE 7 - LAVANDER</div><br>
-        <div class="editable-text" contenteditable="true">S.Y. 2026 - 2027</div><br>
-        <div style="margin-top: 2px;">
-          <strong>ADVISER:</strong> <span class="editable-text" contenteditable="true">MRS. JANETH S. BASTO</span>
+        <div class="logo-wrapper" id="logoContainer">
+          <img id="headerLogo" src="" alt="Logo" class="logo-img">
         </div>
-        <div>
-          <strong>SUBJECT:</strong> <span class="editable-text" contenteditable="true">____________________</span>
-        </div>
-        <div>
-          <strong>SUBJECT TEACHER:</strong> <span class="editable-text" contenteditable="true">____________________</span>
+        <div class="header-text-block">
+          <div class="editable-text title-large" contenteditable="true">GRADE 7 - LAVANDER</div><br>
+          <div class="editable-text" contenteditable="true">S.Y. 2026 - 2027</div><br>
+          <div style="margin-top: 2px;">
+            <strong>ADVISER:</strong> <span class="editable-text" contenteditable="true">MRS. JANETH S. BASTO</span>
+          </div>
+          <div>
+            <strong>SUBJECT:</strong> <span class="editable-text" contenteditable="true">____________________</span>
+          </div>
+          <div>
+            <strong>SUBJECT TEACHER:</strong> <span class="editable-text" contenteditable="true">____________________</span>
+          </div>
         </div>
       </div>
 
@@ -307,6 +336,25 @@ ________________________                  ________________________
       initialFemales.forEach(name => renderRow('female', name));
       updateNumbers();
     };
+
+    // Functions para sa paghawak ng Logo Image
+    function toggleLogoVisibility() {
+      const checkbox = document.getElementById('toggleLogoCheck');
+      const container = document.getElementById('logoContainer');
+      container.style.display = checkbox.checked ? 'block' : 'none';
+    }
+
+    function loadLogoImage(event) {
+      const output = document.getElementById('headerLogo');
+      const checkbox = document.getElementById('toggleLogoCheck');
+      
+      if(event.target.files && event.target.files[0]) {
+        output.src = URL.createObjectURL(event.target.files[0]);
+        // Auto-check ang checkbox para lumabas agad kapag nag-upload
+        checkbox.checked = true;
+        toggleLogoVisibility();
+      }
+    }
 
     function renderRow(gender, nameValue = "") {
       const row = document.createElement('tr');
@@ -382,7 +430,7 @@ ________________________                  ________________________
 
       const opt = {
         margin:       0,
-        filename:     'Class_Record_Perfect_Fit.pdf',
+        filename:     'Class_Record_With_Logo.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
         jsPDF:        { unit: 'in', format: pdfFormat, orientation: 'portrait' }
@@ -404,7 +452,7 @@ ________________________                  ________________________
         windowHeight: element.offsetHeight
       }).then(canvas => {
         const link = document.createElement('a');
-        link.download = 'Class_Record_Perfect_Fit.png';
+        link.download = 'Class_Record_With_Logo.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
         toggleDeleteButtons(true);
