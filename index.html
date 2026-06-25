@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class Record Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --paper-width: 210mm;
+      --paper-height: 297mm;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .toolbar {
+      background: white;
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: var(--paper-width);
+      box-sizing: border-box;
+      justify-content: center;
+    }
+    .btn {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .btn-pdf { background-color: #ff4d4d; color: white; }
+    .btn-photo { background-color: #4da6ff; color: white; }
+    select {
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    .paper-container {
+      width: var(--paper-width);
+      height: var(--paper-height);
+      background: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      box-sizing: border-box;
+      padding: 15mm 8mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .record-content {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    .header-section {
+      border-bottom: 2px solid black;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+    }
+    .editable-text {
+      border: 1px dashed transparent;
+      padding: 2px;
+      font-size: 13px;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+    .editable-text:hover {
+      border-color: #aaa;
+      background-color: #f9f9f9;
+    }
+    .editable-text:focus {
+      border-color: #007bff;
+      background-color: white;
+      outline: none;
+    }
+    .title-large {
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9px;
+    }
+    .grid-table th, .grid-table td {
+      border: 1px solid black;
+      height: 13px;
+      padding: 0 3px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    .grid-table th {
+      background-color: #f2f2f2;
+    }
+    .name-col {
+      width: 180px;
+      text-align: left !important;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .section-row {
+      background-color: #555 !important;
+      color: white;
+      font-weight: bold;
+      text-align: left !important;
+      padding-left: 5px;
+      height: 15px !important;
+    }
+    .size-short .grid-table { font-size: 7.8px; }
+    .size-short .grid-table td { height: 11.5px; }
+    .size-long .grid-table { font-size: 10px; }
+    .size-long .grid-table td { height: 15.5px; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <select id="paperSize" onchange="changePaperSize()">
+      <option value="letter">Short Bond Paper (8.5 x 11 in)</option>
+      <option value="a4" selected>A4 Bond Paper (8.27 x 11.69 in)</option>
+      <option value="long">Long Bond Paper (8.5 x 13 in)</option>
+    </select>
+    <button class="btn btn-pdf" onclick="exportToPDF()">Save as PDF</button>
+    <button class="btn btn-photo" onclick="exportToPhoto()">Save as Photo</button>
+  </div>
+
+  <div id="captureArea" class="paper-container">
+    <div class="record-content">
+      
+      <div class="header-section">
+        <div class="editable-text title-large" contenteditable="true">GRADE 7 - LAVANDER</div><br>
+        <div class="editable-text" contenteditable="true">S.Y. 2026 - 2027</div><br>
+        <div style="margin-top: 3px;">
+          <strong>ADVISER:</strong> <span class="editable-text" contenteditable="true">MRS. JANETH S. BASTO</span>
+        </div>
+        <div>
+          <strong>SUBJECT:</strong> <span class="editable-text" contenteditable="true">____________________</span>
+        </div>
+        <div>
+          <strong>SUBJECT TEACHER:</strong> <span class="editable-text" contenteditable="true">____________________</span>
+        </div>
+      </div>
+
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th class="name-col">NAME</th>
+            <script>
+              for(let i=1; i<=28; i++) { document.write('<th></th>'); }
+            </script>
+          </tr>
+        </thead>
+        <tbody id="studentsBody">
+          <tr><td colspan="29" class="section-row">MALE</td></tr>
+          <tr><td colspan="29" class="section-row">FEMALE</td></tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <script>
+    const males = [
+      "1. AGUILAR, KIAN ACE S.", "2. ALIBONG, ADRIAN JAY P.", "3. APOSTOL, MARVIN KHYL F.",
+      "4. BAGUIS, CHRISTIAN JR A.", "5. BAÑAS, PATRICK JACOB E.", "6. BUNGAG, KARL DAVEN B.",
+      "7. CLAVANO, CRADLE ART B.", "8. CULPA, ADRIAN B.", "9. DE JESUS, JR CHRISTOPHER C.",
+      "10. DOMINGUEZ, ACE SPENCER B.", "11. DUCAY, PRINCE LUCKY M.", "12. EDRADAN, DAN CHRISTOPHER B.",
+      "13. ENCARNADO, RAIN KYZER C.", "14. FERNANDEZ, ALBERTH D.", "15. GARCIANO, JERICHO G.",
+      "16. GATPANDAN, JR., ROGENICK B.", "17. LANSA, DANIEL TROY L.", "18. LIBUNA, MOISES CHLAY",
+      "19. MAGAYAM, ALBERT JR. L.", "20. MENDOZA, CHRISTIAN DAVE T.", "21. NABONG, NHIERICK SHAUN T.",
+      "22. REQUILLAS, GLARIOUS NEL R.", "23. PARPAN, JR., JOMAR J.", "24. ROQUE, RYAN JAMES B.",
+      "25. SANTOS, MARK ANTHONY R.", "26. TAMPIOC, PRINCELARD TEMBER P.", "27. TIENZO, MAC KEAN B.",
+      "28. TRASMIL, FRANCIS YOHAN C.", "29. YAPE, KENJIN RIO"
+    ];
+
+    const females = [
+      "1. ABATON, AZNAH ASUM", "2. ABLONA, BLADY MAE B.", "3. ALICO, SOFHIA ALEXIS S.",
+      "4. ALVARIDO, CHRISTINE I.", "5. ANDAL, YURI IRISH", "6. BELHIDA, JOAN S.",
+      "7. BRAZAS, JENNY VEB B.", "8. CARIUTAN, JAMUELA FABI", "9. CEDULLO, SHAUNA VAYNE C.",
+      "10. CURADA, KISHA AVRIL B.", "11. DAYTO, CHRISTINE MAE A.", "12. DEJARME, PRINCESS BRYLLE R.",
+      "13. GONZAGA, MIKHAYLE CARRIZA C.", "14. LABIANO, KYREE EUNICE A.", "15. LUCIANO, BEA",
+      "16. MACAPAGAL, ROWENA L.", "17. MORALES, AVEGIRL G.", "18. NADONGA, JAMAICA C.",
+      "19. NAVILLA, MARIAN SHANE B.", "20. OQUEÑO, GERALDINE", "21. PANTOJA, REYNALIZA B.",
+      "22. PETILO, ARGELYN M.", "23. POTENTE, STEFANIE VINE T.", "24. QUIDLAT, ANGELA C.",
+      "25. RODRIGUEZ, ANTHONETTE", "26. SIARON, JADE ERIYHEL E.", "27. SURIO, KIEL MARIE B.",
+      "28. TAN, MARIA ANDREA MILES", "29. VASQUEZ, MEGUMI YURI V.", "30. VENTURA, ANDREA NICOLE P."
+    ];
+
+    const tbody = document.getElementById("studentsBody");
+    
+    let maleHTML = "";
+    males.forEach(name => {
+      maleHTML += `<tr><td class="name-col" contenteditable="true">${name}</td>${'<td></td>'.repeat(28)}</tr>`;
+    });
+    tbody.rows[0].insertAdjacentHTML('afterend', maleHTML);
+
+    let femaleHTML = "";
+    females.forEach(name => {
+      femaleHTML += `<tr><td class="name-col" contenteditable="true">${name}</td>${'<td></td>'.repeat(28)}</tr>`;
+    });
+    tbody.insertAdjacentHTML('beforeend', femaleHTML);
+
+    function changePaperSize() {
+      const size = document.getElementById("paperSize").value;
+      const paper = document.getElementById("captureArea");
+      paper.classList.remove('size-short', 'size-long');
+
+      if (size === "letter") {
+        document.documentElement.style.setProperty('--paper-width', '216mm');
+        document.documentElement.style.setProperty('--paper-height', '279mm');
+        paper.classList.add('size-short');
+      } else if (size === "long") {
+        document.documentElement.style.setProperty('--paper-width', '216mm');
+        document.documentElement.style.setProperty('--paper-height', '330mm');
+        paper.classList.add('size-long');
+      } else {
+        document.documentElement.style.setProperty('--paper-width', '210mm');
+        document.documentElement.style.setProperty('--paper-height', '297mm');
+      }
+    }
+
+    function exportToPDF() {
+      const element = document.getElementById("captureArea");
+      const size = document.getElementById("paperSize").value;
+      let pdfFormat = 'a4';
+      if (size === 'letter') pdfFormat = 'letter';
+      if (size === 'long') pdfFormat = [8.5, 13];
+
+      const opt = {
+        margin:       0,
+        filename:     'Class_Record_Grade7.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: pdfFormat, orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    function exportToPhoto() {
+      const element = document.getElementById("captureArea");
+      html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'Class_Record_Grade7.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
