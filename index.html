@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Class Record Generator</title>
+  <title>Class Record Generator (Pro)</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
@@ -12,52 +12,64 @@
       --paper-width: 210mm;
       --paper-height: 297mm;
     }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
     body {
       font-family: Arial, sans-serif;
       background-color: #f0f2f5;
       margin: 0;
-      padding: 10px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .toolbar {
+    /* Toolbar / Control Tabs */
+    .control-panel {
       background: white;
-      padding: 12px;
+      padding: 15px;
       border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
       margin-bottom: 15px;
+      width: 100%;
+      max-width: var(--paper-width);
+    }
+    .toolbar-row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      width: 100%;
-      max-width: var(--paper-width);
-      box-sizing: border-box;
+      margin-bottom: 10px;
       justify-content: center;
+      align-items: center;
     }
     .btn {
-      padding: 10px 15px;
+      padding: 8px 14px;
       border: none;
       border-radius: 4px;
       cursor: pointer;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
     }
     .btn-pdf { background-color: #ff4d4d; color: white; }
     .btn-photo { background-color: #4da6ff; color: white; }
+    .btn-add-m { background-color: #2e7d32; color: white; }
+    .btn-add-f { background-color: #c2185b; color: white; }
+    .btn-del { background-color: #dd2c00; color: white; padding: 2px 6px; font-size: 10px; margin-left: 5px; }
+    
     select {
-      padding: 10px;
+      padding: 8px;
       border-radius: 4px;
       border: 1px solid #ccc;
-      font-size: 14px;
+      font-size: 13px;
     }
+
+    /* Paper Document Wrapper */
     .paper-container {
       width: var(--paper-width);
       height: var(--paper-height);
       background: white;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      box-sizing: border-box;
-      padding: 15mm 8mm;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      padding: 12mm 10mm;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -72,19 +84,20 @@
       border-bottom: 2px solid black;
       padding-bottom: 5px;
       margin-bottom: 8px;
+      flex-shrink: 0;
     }
     .editable-text {
       border: 1px dashed transparent;
-      padding: 2px;
+      padding: 1px 3px;
       font-size: 13px;
       text-transform: uppercase;
       display: inline-block;
     }
-    .editable-text:hover {
-      border-color: #aaa;
-      background-color: #f9f9f9;
+    .editable-text:hover, .footer-space:hover {
+      border-color: #007bff;
+      background-color: #f4f9ff;
     }
-    .editable-text:focus {
+    .editable-text:focus, .footer-space:focus {
       border-color: #007bff;
       background-color: white;
       outline: none;
@@ -93,28 +106,44 @@
       font-weight: bold;
       font-size: 15px;
     }
+
+    /* Table Container with Auto-Compress Support */
+    .table-wrapper {
+      flex-grow: 1;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
     .grid-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 9px;
+      font-size: 8.5px;
     }
     .grid-table th, .grid-table td {
       border: 1px solid black;
       height: 13px;
       padding: 0 3px;
-      box-sizing: border-box;
       text-align: center;
     }
     .grid-table th {
       background-color: #f2f2f2;
     }
     .name-col {
-      width: 180px;
+      width: 200px;
       text-align: left !important;
       font-weight: bold;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      position: relative;
+    }
+    .name-input {
+      border: none;
+      background: transparent;
+      width: 85%;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+    }
+    .name-input:focus {
+      outline: none;
+      background: #e6f2ff;
     }
     .section-row {
       background-color: #555 !important;
@@ -124,22 +153,59 @@
       padding-left: 5px;
       height: 15px !important;
     }
-    .size-short .grid-table { font-size: 7.8px; }
-    .size-short .grid-table td { height: 11.5px; }
-    .size-long .grid-table { font-size: 10px; }
-    .size-long .grid-table td { height: 15.5px; }
+
+    /* Malikhaing Espasyo sa Ibaba (Editable & Adjustable Footer) */
+    .footer-section {
+      border-top: 1px dashed #ccc;
+      margin-top: auto; /* Itutulak ito palagi sa pinakailalim ng papel */
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+    .footer-space {
+      width: 100%;
+      min-height: 120px; /* Tinaasan natin ang espasyo base sa hiling mo */
+      border: 1px dashed transparent;
+      padding: 8px;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap; /* Pinapanatili ang enter/spaces ng user */
+    }
+
+    /* Hide element during PDF/Photo export */
+    .no-export {
+      display: inline-block;
+    }
+
+    /* Font at Table compression engines base sa laki ng Papel */
+    .size-short .grid-table { font-size: 7.5px; }
+    .size-short .grid-table td { height: 11px; }
+    .size-short .footer-space { min-height: 90px; }
+
+    .size-long .grid-table { font-size: 9.5px; }
+    .size-long .grid-table td { height: 15px; }
+    .size-long .footer-space { min-height: 160px; }
   </style>
 </head>
 <body>
 
-  <div class="toolbar">
-    <select id="paperSize" onchange="changePaperSize()">
-      <option value="letter">Short Bond Paper (8.5 x 11 in)</option>
-      <option value="a4" selected>A4 Bond Paper (8.27 x 11.69 in)</option>
-      <option value="long">Long Bond Paper (8.5 x 13 in)</option>
-    </select>
-    <button class="btn btn-pdf" onclick="exportToPDF()">Save as PDF</button>
-    <button class="btn btn-photo" onclick="exportToPhoto()">Save as Photo</button>
+  <div class="control-panel">
+    <div class="toolbar-row">
+      <strong>Size:</strong>
+      <select id="paperSize" onchange="changePaperSize()">
+        <option value="letter">Short Bond Paper (8.5 x 11 in)</option>
+        <option value="a4" selected>A4 Bond Paper (8.27 x 11.69 in)</option>
+        <option value="long">Long Bond Paper (8.5 x 13 in)</option>
+      </select>
+      
+      <button class="btn btn-pdf" onclick="exportToPDF()">Save as PDF</button>
+      <button class="btn btn-photo" onclick="exportToPhoto()">Save as Photo</button>
+    </div>
+    
+    <div class="toolbar-row" style="border-top: 1px solid #eee; padding-top: 10px;">
+      <strong>Manage Names:</strong>
+      <button class="btn btn-add-m" onclick="addStudent('male')">+ Add Male Student</button>
+      <button class="btn btn-add-f" onclick="addStudent('female')">+ Add Female Student</button>
+    </div>
   </div>
 
   <div id="captureArea" class="paper-container">
@@ -159,65 +225,114 @@
         </div>
       </div>
 
-      <table class="grid-table">
-        <thead>
-          <tr>
-            <th class="name-col">NAME</th>
-            <script>
-              for(let i=1; i<=28; i++) { document.write('<th></th>'); }
-            </script>
-          </tr>
-        </thead>
-        <tbody id="studentsBody">
-          <tr><td colspan="29" class="section-row">MALE</td></tr>
-          <tr><td colspan="29" class="section-row">FEMALE</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrapper">
+        <table class="grid-table">
+          <thead>
+            <tr>
+              <th class="name-col">NAME</th>
+              <script>
+                for(let i=1; i<=28; i++) { document.write('<th></th>'); }
+              </script>
+            </tr>
+          </thead>
+          <tbody id="studentsBody">
+            <tr id="maleHeader"><td colspan="29" class="section-row">MALE</td></tr>
+            
+            <tr id="femaleHeader"><td colspan="29" class="section-row">FEMALE</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-section">
+        <div class="footer-space" contenteditable="true">I-click dito para magsulat sa ibaba (Halimbawa):
+
+Prepared by:                                              Noted by:
+________________________                  ________________________
+       Subject Teacher                                             Principal</div>
+      </div>
 
     </div>
   </div>
 
   <script>
-    const males = [
-      "1. AGUILAR, KIAN ACE S.", "2. ALIBONG, ADRIAN JAY P.", "3. APOSTOL, MARVIN KHYL F.",
-      "4. BAGUIS, CHRISTIAN JR A.", "5. BAÑAS, PATRICK JACOB E.", "6. BUNGAG, KARL DAVEN B.",
-      "7. CLAVANO, CRADLE ART B.", "8. CULPA, ADRIAN B.", "9. DE JESUS, JR CHRISTOPHER C.",
-      "10. DOMINGUEZ, ACE SPENCER B.", "11. DUCAY, PRINCE LUCKY M.", "12. EDRADAN, DAN CHRISTOPHER B.",
-      "13. ENCARNADO, RAIN KYZER C.", "14. FERNANDEZ, ALBERTH D.", "15. GARCIANO, JERICHO G.",
-      "16. GATPANDAN, JR., ROGENICK B.", "17. LANSA, DANIEL TROY L.", "18. LIBUNA, MOISES CHLAY",
-      "19. MAGAYAM, ALBERT JR. L.", "20. MENDOZA, CHRISTIAN DAVE T.", "21. NABONG, NHIERICK SHAUN T.",
-      "22. REQUILLAS, GLARIOUS NEL R.", "23. PARPAN, JR., JOMAR J.", "24. ROQUE, RYAN JAMES B.",
-      "25. SANTOS, MARK ANTHONY R.", "26. TAMPIOC, PRINCELARD TEMBER P.", "27. TIENZO, MAC KEAN B.",
-      "28. TRASMIL, FRANCIS YOHAN C.", "29. YAPE, KENJIN RIO"
+    // Unang Listahan mula sa larawan mo
+    const initialMales = [
+      "AGUILAR, KIAN ACE S.", "ALIBONG, ADRIAN JAY P.", "APOSTOL, MARVIN KHYL F.",
+      "BAGUIS, CHRISTIAN JR A.", "BAÑAS, PATRICK JACOB E.", "BUNGAG, KARL DAVEN B.",
+      "CLAVANO, CRADLE ART B.", "CULPA, ADRIAN B.", "DE JESUS, JR CHRISTOPHER C.",
+      "DOMINGUEZ, ACE SPENCER B.", "DUCAY, PRINCE LUCKY M.", "EDRADAN, DAN CHRISTOPHER B.",
+      "ENCARNADO, RAIN KYZER C.", "FERNANDEZ, ALBERTH D.", "GARCIANO, JERICHO G.",
+      "GATPANDAN, JR., ROGENICK B.", "LANSA, DANIEL TROY L.", "LIBUNA, MOISES CHLAY",
+      "MAGAYAM, ALBERT JR. L.", "MENDOZA, CHRISTIAN DAVE T.", "NABONG, NHIERICK SHAUN T.",
+      "REQUILLAS, GLARIOUS NEL R.", "PARPAN, JR., JOMAR J.", "ROQUE, RYAN JAMES B.",
+      "SANTOS, MARK ANTHONY R.", "TAMPIOC, PRINCELARD TEMBER P.", "TIENZO, MAC KEAN B.",
+      "TRASMIL, FRANCIS YOHAN C.", "YAPE, KENJIN RIO"
     ];
 
-    const females = [
-      "1. ABATON, AZNAH ASUM", "2. ABLONA, BLADY MAE B.", "3. ALICO, SOFHIA ALEXIS S.",
-      "4. ALVARIDO, CHRISTINE I.", "5. ANDAL, YURI IRISH", "6. BELHIDA, JOAN S.",
-      "7. BRAZAS, JENNY VEB B.", "8. CARIUTAN, JAMUELA FABI", "9. CEDULLO, SHAUNA VAYNE C.",
-      "10. CURADA, KISHA AVRIL B.", "11. DAYTO, CHRISTINE MAE A.", "12. DEJARME, PRINCESS BRYLLE R.",
-      "13. GONZAGA, MIKHAYLE CARRIZA C.", "14. LABIANO, KYREE EUNICE A.", "15. LUCIANO, BEA",
-      "16. MACAPAGAL, ROWENA L.", "17. MORALES, AVEGIRL G.", "18. NADONGA, JAMAICA C.",
-      "19. NAVILLA, MARIAN SHANE B.", "20. OQUEÑO, GERALDINE", "21. PANTOJA, REYNALIZA B.",
-      "22. PETILO, ARGELYN M.", "23. POTENTE, STEFANIE VINE T.", "24. QUIDLAT, ANGELA C.",
-      "25. RODRIGUEZ, ANTHONETTE", "26. SIARON, JADE ERIYHEL E.", "27. SURIO, KIEL MARIE B.",
-      "28. TAN, MARIA ANDREA MILES", "29. VASQUEZ, MEGUMI YURI V.", "30. VENTURA, ANDREA NICOLE P."
+    const initialFemales = [
+      "ABATON, AZNAH ASUM", "ABLONA, BLADY MAE B.", "ALICO, SOFHIA ALEXIS S.",
+      "ALVARIDO, CHRISTINE I.", "ANDAL, YURI IRISH", "BELHIDA, JOAN S.",
+      "BRAZAS, JENNY VEB B.", "CARIUTAN, JAMUELA FABI", "CEDULLO, SHAUNA VAYNE C.",
+      "CURADA, KISHA AVRIL B.", "DAYTO, CHRISTINE MAE A.", "DEJARME, PRINCESS BRYLLE R.",
+      "GONZAGA, MIKHAYLE CARRIZA C.", "LABIANO, KYREE EUNICE A.", "LUCIANO, BEA",
+      "MACAPAGAL, ROWENA L.", "MORALES, AVEGIRL G.", "NADONGA, JAMAICA C.",
+      "NAVILLA, MARIAN SHANE B.", "OQUEÑO, GERALDINE", "21. PANTOJA, REYNALIZA B.",
+      "PETILO, ARGELYN M.", "POTENTE, STEFANIE VINE T.", "QUIDLAT, ANGELA C.",
+      "RODRIGUEZ, ANTHONETTE", "SIARON, JADE ERIYHEL E.", "SURIO, KIEL MARIE B.",
+      "TAN, MARIA ANDREA MILES", "VASQUEZ, MEGUMI YURI V.", "VENTURA, ANDREA NICOLE P."
     ];
 
-    const tbody = document.getElementById("studentsBody");
-    
-    let maleHTML = "";
-    males.forEach(name => {
-      maleHTML += `<tr><td class="name-col" contenteditable="true">${name}</td>${'<td></td>'.repeat(28)}</tr>`;
-    });
-    tbody.rows[0].insertAdjacentHTML('afterend', maleHTML);
+    // Load initial data
+    window.onload = function() {
+      initialMales.forEach(name => renderRow('male', name));
+      initialFemales.forEach(name => renderRow('female', name));
+      updateNumbers();
+    };
 
-    let femaleHTML = "";
-    females.forEach(name => {
-      femaleHTML += `<tr><td class="name-col" contenteditable="true">${name}</td>${'<td></td>'.repeat(28)}</tr>`;
-    });
-    tbody.insertAdjacentHTML('beforeend', femaleHTML);
+    // Engine para magdagdag ng Row sa tamang grupo
+    function renderRow(gender, nameValue = "") {
+      const row = document.createElement('tr');
+      row.className = `${gender}-row student-row`;
+      
+      row.innerHTML = `
+        <td class="name-col">
+          <span class="num-prefix"></span>
+          <input type="text" class="name-input" value="${nameValue}" placeholder="Enter Full Name">
+          <button class="btn btn-del no-export" onclick="deleteRow(this)">X</button>
+        </td>
+        ${'<td></td>'.repeat(28)}
+      `;
 
+      if(gender === 'male') {
+        const femaleHeader = document.getElementById('femaleHeader');
+        femaleHeader.parentNode.insertBefore(row, femaleHeader);
+      } else {
+        document.getElementById('studentsBody').appendChild(row);
+      }
+    }
+
+    // Function na tatawagin ng Add buttons sa Tab toolbar
+    function addStudent(gender) {
+      renderRow(gender, "");
+      updateNumbers();
+    }
+
+    function deleteRow(button) {
+      button.closest('tr').remove();
+      updateNumbers();
+    }
+
+    // Auto-numbering utility para sa mga listahan
+    function updateNumbers() {
+      ['male', 'female'].forEach(gender => {
+        const rows = document.querySelectorAll(`.${gender}-row`);
+        rows.forEach((row, index) => {
+          row.querySelector('.num-prefix').innerText = `${index + 1}. `;
+        });
+      });
+    }
+
+    // Bond paper size converter at automatic compression engine
     function changePaperSize() {
       const size = document.getElementById("paperSize").value;
       const paper = document.getElementById("captureArea");
@@ -237,7 +352,14 @@
       }
     }
 
+    // Hide delete buttons kapag mag-eexport na para malinis tingnan
+    function toggleDeleteButtons(show) {
+      const buttons = document.querySelectorAll('.no-export');
+      buttons.forEach(btn => btn.style.display = show ? 'inline-block' : 'none');
+    }
+
     function exportToPDF() {
+      toggleDeleteButtons(false);
       const element = document.getElementById("captureArea");
       const size = document.getElementById("paperSize").value;
       let pdfFormat = 'a4';
@@ -246,21 +368,27 @@
 
       const opt = {
         margin:       0,
-        filename:     'Class_Record_Grade7.pdf',
+        filename:     'Updated_Class_Record.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true },
         jsPDF:        { unit: 'in', format: pdfFormat, orientation: 'portrait' }
       };
-      html2pdf().set(opt).from(element).save();
+      
+      html2pdf().set(opt).from(element).save().then(() => {
+        toggleDeleteButtons(true);
+      });
     }
 
     function exportToPhoto() {
+      toggleDeleteButtons(false);
       const element = document.getElementById("captureArea");
+      
       html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
         const link = document.createElement('a');
-        link.download = 'Class_Record_Grade7.png';
+        link.download = 'Updated_Class_Record.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
+        toggleDeleteButtons(true);
       });
     }
   </script>
