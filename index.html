@@ -93,11 +93,11 @@
       text-transform: uppercase;
       display: inline-block;
     }
-    .editable-text:hover, .footer-space:hover {
+    .editable-text:hover, .footer-space:hover, .header-input-cell:hover {
       border-color: #007bff;
       background-color: #f4f9ff;
     }
-    .editable-text:focus, .footer-space:focus {
+    .editable-text:focus, .footer-space:focus, .header-input-cell:focus {
       border-color: #007bff;
       background-color: white;
       outline: none;
@@ -124,11 +124,33 @@
       padding: 0 3px;
       text-align: center;
     }
-    .grid-table th {
+    
+    /* [BAGO] Bagong disenyo para sa Unang Row (Header Row) */
+    .tall-header-row th {
       background-color: #f2f2f2;
+      height: 45px; /* Tinaasan natin ang box mula una hanggang dulo */
+      vertical-align: bottom; /* Ipinailalim ang text para maganda tingnan */
+      padding: 3px 1px;
     }
+    
+    /* [BAGO] Editable input box sa loob ng bawat maliit na header box */
+    .header-input-cell {
+      width: 100%;
+      height: 100%;
+      border: 1px dashed transparent;
+      background: transparent;
+      font-size: 8px;
+      font-weight: normal;
+      word-break: break-all;
+      outline: none;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .name-col {
-      width: 200px;
+      width: 220px;
       text-align: left !important;
       font-weight: bold;
       position: relative;
@@ -136,7 +158,7 @@
     .name-input {
       border: none;
       background: transparent;
-      width: 85%;
+      width: 80%;
       font-family: inherit;
       font-size: inherit;
       font-weight: inherit;
@@ -154,35 +176,32 @@
       height: 15px !important;
     }
 
-    /* Malikhaing Espasyo sa Ibaba (Editable & Adjustable Footer) */
+    /* Adjustable Footer Space */
     .footer-section {
       border-top: 1px dashed #ccc;
-      margin-top: auto; /* Itutulak ito palagi sa pinakailalim ng papel */
+      margin-top: auto;
       padding-top: 10px;
       flex-shrink: 0;
     }
     .footer-space {
       width: 100%;
-      min-height: 120px; /* Tinaasan natin ang espasyo base sa hiling mo */
+      min-height: 120px;
       border: 1px dashed transparent;
       padding: 8px;
       font-size: 12px;
       line-height: 1.6;
-      white-space: pre-wrap; /* Pinapanatili ang enter/spaces ng user */
+      white-space: pre-wrap;
     }
 
-    /* Hide element during PDF/Photo export */
-    .no-export {
-      display: inline-block;
-    }
-
-    /* Font at Table compression engines base sa laki ng Papel */
-    .size-short .grid-table { font-size: 7.5px; }
+    /* Font compression settings for different bond paper sizes */
+    .size-short .grid-table { font-size: 7.2px; }
     .size-short .grid-table td { height: 11px; }
+    .size-short .tall-header-row th { height: 38px; }
     .size-short .footer-space { min-height: 90px; }
 
     .size-long .grid-table { font-size: 9.5px; }
     .size-long .grid-table td { height: 15px; }
+    .size-long .tall-header-row th { height: 50px; }
     .size-long .footer-space { min-height: 160px; }
   </style>
 </head>
@@ -228,10 +247,12 @@
       <div class="table-wrapper">
         <table class="grid-table">
           <thead>
-            <tr>
-              <th class="name-col">NAME</th>
+            <tr class="tall-header-row">
+              <th class="name-col" style="vertical-align: middle; padding-left: 5px;">NAME</th>
               <script>
-                for(let i=1; i<=28; i++) { document.write('<th></th>'); }
+                for(let i=1; i<=28; i++) { 
+                  document.write('<th><div class="header-input-cell" contenteditable="true"></div></th>'); 
+                }
               </script>
             </tr>
           </thead>
@@ -255,7 +276,6 @@ ________________________                  ________________________
   </div>
 
   <script>
-    // Unang Listahan mula sa larawan mo
     const initialMales = [
       "AGUILAR, KIAN ACE S.", "ALIBONG, ADRIAN JAY P.", "APOSTOL, MARVIN KHYL F.",
       "BAGUIS, CHRISTIAN JR A.", "BAÑAS, PATRICK JACOB E.", "BUNGAG, KARL DAVEN B.",
@@ -276,20 +296,18 @@ ________________________                  ________________________
       "CURADA, KISHA AVRIL B.", "DAYTO, CHRISTINE MAE A.", "DEJARME, PRINCESS BRYLLE R.",
       "GONZAGA, MIKHAYLE CARRIZA C.", "LABIANO, KYREE EUNICE A.", "LUCIANO, BEA",
       "MACAPAGAL, ROWENA L.", "MORALES, AVEGIRL G.", "NADONGA, JAMAICA C.",
-      "NAVILLA, MARIAN SHANE B.", "OQUEÑO, GERALDINE", "21. PANTOJA, REYNALIZA B.",
+      "NAVILLA, MARIAN SHANE B.", "OQUEÑO, GERALDINE", "PANTOJA, REYNALIZA B.",
       "PETILO, ARGELYN M.", "POTENTE, STEFANIE VINE T.", "QUIDLAT, ANGELA C.",
       "RODRIGUEZ, ANTHONETTE", "SIARON, JADE ERIYHEL E.", "SURIO, KIEL MARIE B.",
-      "TAN, MARIA ANDREA MILES", "VASQUEZ, MEGUMI YURI V.", "VENTURA, ANDREA NICOLE P."
+      "TAN, MARIA ANDREA MILES", "QUANTUM, MEGUMI YURI V.", "VENTURA, ANDREA NICOLE P."
     ];
 
-    // Load initial data
     window.onload = function() {
       initialMales.forEach(name => renderRow('male', name));
       initialFemales.forEach(name => renderRow('female', name));
       updateNumbers();
     };
 
-    // Engine para magdagdag ng Row sa tamang grupo
     function renderRow(gender, nameValue = "") {
       const row = document.createElement('tr');
       row.className = `${gender}-row student-row`;
@@ -298,7 +316,7 @@ ________________________                  ________________________
         <td class="name-col">
           <span class="num-prefix"></span>
           <input type="text" class="name-input" value="${nameValue}" placeholder="Enter Full Name">
-          <button class="btn btn-del no-export" onclick="deleteRow(this)">X</button>
+          <button class="btn btn-del" onclick="deleteRow(this)">X</button>
         </td>
         ${'<td></td>'.repeat(28)}
       `;
@@ -311,7 +329,6 @@ ________________________                  ________________________
       }
     }
 
-    // Function na tatawagin ng Add buttons sa Tab toolbar
     function addStudent(gender) {
       renderRow(gender, "");
       updateNumbers();
@@ -322,7 +339,6 @@ ________________________                  ________________________
       updateNumbers();
     }
 
-    // Auto-numbering utility para sa mga listahan
     function updateNumbers() {
       ['male', 'female'].forEach(gender => {
         const rows = document.querySelectorAll(`.${gender}-row`);
@@ -332,7 +348,6 @@ ________________________                  ________________________
       });
     }
 
-    // Bond paper size converter at automatic compression engine
     function changePaperSize() {
       const size = document.getElementById("paperSize").value;
       const paper = document.getElementById("captureArea");
@@ -352,10 +367,9 @@ ________________________                  ________________________
       }
     }
 
-    // Hide delete buttons kapag mag-eexport na para malinis tingnan
     function toggleDeleteButtons(show) {
-      const buttons = document.querySelectorAll('.no-export');
-      buttons.forEach(btn => btn.style.display = show ? 'inline-block' : 'none');
+      const buttons = document.querySelectorAll('.btn-del');
+      buttons.forEach(btn => btn.style.opacity = show ? '1' : '0');
     }
 
     function exportToPDF() {
@@ -368,7 +382,7 @@ ________________________                  ________________________
 
       const opt = {
         margin:       0,
-        filename:     'Updated_Class_Record.pdf',
+        filename:     'Class_Record_Complete.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { scale: 2, useCORS: true },
         jsPDF:        { unit: 'in', format: pdfFormat, orientation: 'portrait' }
@@ -385,7 +399,7 @@ ________________________                  ________________________
       
       html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
         const link = document.createElement('a');
-        link.download = 'Updated_Class_Record.png';
+        link.download = 'Class_Record_Complete.png';
         link.href = canvas.toDataURL('image/png');
         link.click();
         toggleDeleteButtons(true);
